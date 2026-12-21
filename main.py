@@ -164,6 +164,24 @@ class BrainNotes:
             )
             delete_button.pack(side="right", padx=(3, 0))
 
+    def save_current_note(self):
+        self.save_job = None
+
+        if self.current_note_id is None:
+            return
+
+        title = self.note_title.get().strip()
+        content = self.note_content.get("1.0", "end-1c")
+
+        if not title:
+            title = "Untitled"
+
+        database.update_note(self.current_note_id, title, content)
+
+        self.save_status.configure(text="All changes saved")
+
+        self.load_notes()
+
     def create_new_note(self):
         note_id = database.create_note()
         self.load_notes()
