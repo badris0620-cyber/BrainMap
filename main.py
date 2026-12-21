@@ -13,6 +13,72 @@ class BrainNotes:
         self.current_note_id = None
         self.save_job = None
         self.is_loading_note = False
+    def create_layout(self):
+        # Main container
+        self.container = ctk.CTkFrame(self.root, corner_radius=0)
+        self.container.pack(fill="both", expand=True)
+
+        # Sidebar
+        self.sidebar = ctk.CTkFrame(self.container, width=260, corner_radius=0)
+        self.sidebar.pack(side="left", fill="y")
+        self.sidebar.pack_propagate(False)
+
+        # App title
+        self.app_title = ctk.CTkLabel(
+            self.sidebar, text="Brain Notes", font=("Arial", 24, "bold")
+        )
+        self.app_title.pack(padx=20, pady=(25, 20), anchor="w")
+
+        # New note button
+        self.new_note_button = ctk.CTkButton(
+            self.sidebar, text="+ New Note", height=38, command=self.create_new_note
+        )
+        self.new_note_button.pack(padx=15, pady=10, fill="x")
+
+        # Search field
+        self.search_entry = ctk.CTkEntry(
+            self.sidebar, placeholder_text="Search notes..."
+        )
+        self.search_entry.pack(padx=15, pady=10, fill="x")
+
+        # Notes list placeholder
+        self.notes_label = ctk.CTkLabel(
+            self.sidebar, text="Your Notes", font=("Arial", 14, "bold")
+        )
+        self.notes_label.pack(padx=20, pady=(20, 10), anchor="w")
+
+        self.notes_list = ctk.CTkScrollableFrame(self.sidebar, fg_color="transparent")
+        self.notes_list.pack(padx=10, pady=5, fill="both", expand=True)
+
+        # Editor area
+        self.editor = ctk.CTkFrame(self.container, corner_radius=0)
+        self.editor.pack(side="left", fill="both", expand=True)
+
+        # Note title
+        self.note_title = ctk.CTkEntry(
+            self.editor,
+            placeholder_text="Note title...",
+            font=("Arial", 26, "bold"),
+            height=55,
+            border_width=0,
+        )
+        self.note_title.pack(padx=35, pady=(35, 15), fill="x")
+
+        # Note content
+        self.note_content = ctk.CTkTextbox(
+            self.editor, font=("Arial", 15), border_width=0, wrap="word"
+        )
+        self.note_content.pack(padx=35, pady=10, fill="both", expand=True)
+
+        # Save status
+        self.save_status = ctk.CTkLabel(self.editor, text="Ready", text_color="gray")
+        self.save_status.pack(padx=35, pady=15, anchor="e")
+        self.load_notes()
+
+        self.note_title.bind("<KeyRelease>", self.schedule_autosave)
+
+        self.note_content.bind("<KeyRelease>", self.schedule_autosave)
+
 
     def run(self):
         self.root.mainloop()
