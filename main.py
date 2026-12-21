@@ -164,6 +164,17 @@ class BrainNotes:
             )
             delete_button.pack(side="right", padx=(3, 0))
 
+    def schedule_autosave(self, event=None):
+        if self.is_loading_note or self.current_note_id is None:
+            return
+
+        # Cancel previous scheduled save
+        if self.save_job is not None:
+            self.root.after_cancel(self.save_job)
+
+        # Save after 800 milliseconds of inactivity
+        self.save_job = self.root.after(800, self.save_current_note)
+
     def save_current_note(self):
         self.save_job = None
 
