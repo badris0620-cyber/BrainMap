@@ -14,7 +14,7 @@ class BrainNotes:
         self.save_job = None
         self.is_loading_note = False
 
-	def run(self):
+    def run(self):
         self.root.mainloop()
 
 if __name__ == "__main__":
