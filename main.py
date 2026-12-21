@@ -13,6 +13,7 @@ class BrainNotes:
         self.current_note_id = None
         self.save_job = None
         self.is_loading_note = False
+        self.create_layout()
     def create_layout(self):
         # Main container
         self.container = ctk.CTkFrame(self.root, corner_radius=0)
@@ -78,6 +79,64 @@ class BrainNotes:
         self.note_title.bind("<KeyRelease>", self.schedule_autosave)
 
         self.note_content.bind("<KeyRelease>", self.schedule_autosave)
+
+
+    def load_notes(self):
+        for widget in self.notes_list.winfo_children():
+            widget.destroy()
+
+        notes = database.get_all_notes()
+
+        for note in notes:
+            note_id, title, content, created_at, updated_at = note
+
+            # Container for each note
+            note_frame = ctk.CTkFrame(
+                self.notes_list,
+                fg_color="transparent"
+            )
+            note_frame.pack(fill="x", pady=2)
+
+            # Note title button
+            note_button = ctk.CTkButton(
+                note_frame,
+                text=title,
+                anchor="w",
+                fg_color="transparent",
+                text_color=("gray10", "gray90"),
+                hover_color=("gray80", "gray25"),
+                command=lambda n=note: self.select_note(n)
+            )
+            note_button.pack(
+                side="left",
+                fill="x",
+                expand=True
+            )
+
+            # Delete button
+            delete_button = ctk.CTkButton(
+                note_frame,
+                text="🗑",
+                width=32,
+                fg_color="transparent",
+                hover_color="#922B21",
+                text_color="#F87171",
+                command=lambda nid=note_id: self.delete_note_by_id(nid)
+            )
+            delete_button.pack(side="right", padx=(3, 0))
+
+
+    def create_new_note(self):
+        note_id = database.create_note()
+
+        self.load_notes()
+
+        notes = database.get_all_notes()
+
+        for note in notes:
+            if note[0] == note_id:
+                self.select_note(note)
+                break
 
 
     def run(self):
