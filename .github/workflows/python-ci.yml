@@ -1,0 +1,38 @@
+name: Python CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build:
+    name: Check Brain Notes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Check Python syntax
+        run: |
+          python -m compileall -q main.py database.py notes.py
+
+      - name: Verify SQLite availability
+        run: |
+          python -c "import sqlite3; print('SQLite is available')"
+
+      - name: Verify CustomTkinter
+        run: |
+          python -c "import customtkinter; print('CustomTkinter is available')"
