@@ -15,6 +15,17 @@ class BrainNotes:
         self.is_loading_note = False
         self.create_layout()
 
+    def select_note(self, note):
+        note_id, title, content, created_at, updated_at = note
+        self.current_note_id = note_id
+        self.is_loading_note = True
+        self.note_title.delete(0, "end")
+        self.note_title.insert(0, title)
+        self.note_content.delete("1.0", "end")
+        self.note_content.insert("1.0", content)
+        self.is_loading_note = False
+        self.save_status.configure(text="Note loaded")
+
     def delete_note_by_id(self, note_id):
         # Cancel pending autosave if deleting selected note
         if self.current_note_id == note_id:
