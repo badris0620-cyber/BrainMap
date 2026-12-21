@@ -14,7 +14,6 @@ class BrainNotes:
         self.save_job = None
         self.is_loading_note = False
         self.create_layout()
-    
 
     def delete_note_by_id(self, note_id):
         # Cancel pending autosave if deleting selected note
@@ -26,10 +25,8 @@ class BrainNotes:
             self.current_note_id = None
             self.note_title.delete(0, "end")
             self.note_content.delete("1.0", "end")
-
         # Delete directly from database
         database.delete_note(note_id)
-
         # Refresh sidebar
         self.load_notes()
         self.save_status.configure(text="Note deleted")
@@ -41,29 +38,20 @@ class BrainNotes:
         confirm = ctk.CTkInputDialog(
             text="Type DELETE to confirm deletion:", title="Delete Note"
         )
-
         result = confirm.get_input()
-
         if result != "DELETE":
             return
-
         # Cancel pending autosave
         if self.save_job is not None:
             self.root.after_cancel(self.save_job)
             self.save_job = None
 
         database.delete_note(self.current_note_id)
-
         self.current_note_id = None
-
         self.note_title.delete(0, "end")
         self.note_content.delete("1.0", "end")
-
         self.load_notes()
-
         self.save_status.configure(text="Note deleted")
-
-
 
     def create_layout(self):
         # Main container
@@ -98,14 +86,11 @@ class BrainNotes:
             self.sidebar, text="Your Notes", font=("Arial", 14, "bold")
         )
         self.notes_label.pack(padx=20, pady=(20, 10), anchor="w")
-
         self.notes_list = ctk.CTkScrollableFrame(self.sidebar, fg_color="transparent")
         self.notes_list.pack(padx=10, pady=5, fill="both", expand=True)
-
         # Editor area
         self.editor = ctk.CTkFrame(self.container, corner_radius=0)
         self.editor.pack(side="left", fill="both", expand=True)
-
         # Note title
         self.note_title = ctk.CTkEntry(
             self.editor,
@@ -121,33 +106,26 @@ class BrainNotes:
             self.editor, font=("Arial", 15), border_width=0, wrap="word"
         )
         self.note_content.pack(padx=35, pady=10, fill="both", expand=True)
-
         # Save status
         self.save_status = ctk.CTkLabel(self.editor, text="Ready", text_color="gray")
         self.save_status.pack(padx=35, pady=15, anchor="e")
         self.load_notes()
-
         self.note_title.bind("<KeyRelease>", self.schedule_autosave)
-
         self.note_content.bind("<KeyRelease>", self.schedule_autosave)
-
 
     def load_notes(self):
         for widget in self.notes_list.winfo_children():
             widget.destroy()
 
         notes = database.get_all_notes()
-
         for note in notes:
             note_id, title, content, created_at, updated_at = note
-
             # Container for each note
             note_frame = ctk.CTkFrame(
                 self.notes_list,
                 fg_color="transparent"
             )
             note_frame.pack(fill="x", pady=2)
-
             # Note title button
             note_button = ctk.CTkButton(
                 note_frame,
@@ -163,7 +141,6 @@ class BrainNotes:
                 fill="x",
                 expand=True
             )
-
             # Delete button
             delete_button = ctk.CTkButton(
                 note_frame,
@@ -176,19 +153,14 @@ class BrainNotes:
             )
             delete_button.pack(side="right", padx=(3, 0))
 
-
     def create_new_note(self):
         note_id = database.create_note()
-
         self.load_notes()
-
         notes = database.get_all_notes()
-
         for note in notes:
             if note[0] == note_id:
                 self.select_note(note)
                 break
-
 
     def run(self):
         self.root.mainloop()
