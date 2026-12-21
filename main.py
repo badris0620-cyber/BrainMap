@@ -14,6 +14,57 @@ class BrainNotes:
         self.save_job = None
         self.is_loading_note = False
         self.create_layout()
+    
+
+    def delete_note_by_id(self, note_id):
+        # Cancel pending autosave if deleting selected note
+        if self.current_note_id == note_id:
+            if self.save_job is not None:
+                self.root.after_cancel(self.save_job)
+                self.save_job = None
+
+            self.current_note_id = None
+            self.note_title.delete(0, "end")
+            self.note_content.delete("1.0", "end")
+
+        # Delete directly from database
+        database.delete_note(note_id)
+
+        # Refresh sidebar
+        self.load_notes()
+        self.save_status.configure(text="Note deleted")
+
+    def delete_current_note(self):
+        if self.current_note_id is None:
+            return
+
+        confirm = ctk.CTkInputDialog(
+            text="Type DELETE to confirm deletion:", title="Delete Note"
+        )
+
+        result = confirm.get_input()
+
+        if result != "DELETE":
+            return
+
+        # Cancel pending autosave
+        if self.save_job is not None:
+            self.root.after_cancel(self.save_job)
+            self.save_job = None
+
+        database.delete_note(self.current_note_id)
+
+        self.current_note_id = None
+
+        self.note_title.delete(0, "end")
+        self.note_content.delete("1.0", "end")
+
+        self.load_notes()
+
+        self.save_status.configure(text="Note deleted")
+
+
+
     def create_layout(self):
         # Main container
         self.container = ctk.CTkFrame(self.root, corner_radius=0)
